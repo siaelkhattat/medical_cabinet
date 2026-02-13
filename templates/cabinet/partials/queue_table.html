@@ -1,0 +1,63 @@
+<div class="bg-white shadow overflow-hidden sm:rounded-lg border border-gray-200">
+    <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pos</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Patient</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Wait/Dur</th>
+                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+            {% for appt in queue %}
+            <tr class="{% if appt.status == 'in_consultation' %}bg-green-50{% elif appt.is_emergency %}bg-red-50{% endif %}">
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-gray-900">
+                    #{{ appt.position }}
+                    {% if appt.is_emergency %}<span class="text-red-600 ml-1">🚨</span>{% endif %}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="text-sm font-medium text-gray-900">{{ appt.patient }}</div>
+                    <div class="text-xs text-gray-500">{{ appt.patient.phone_primary }}</div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                    {% if appt.status == 'waiting' %}
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Waiting</span>
+                    {% elif appt.status == 'in_consultation' %}
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Consulting</span>
+                    {% elif appt.status == 'completed' %}
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">Completed</span>
+                    {% elif appt.status == 'no_show' %}
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">No Show</span>
+                    {% else %}
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-600">{{ appt.status }}</span>
+                    {% endif %}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-xs text-gray-500">
+                    {% if appt.status == 'waiting' %}
+                        Est. Wait: {{ appt.estimated_wait_minutes }}m
+                    {% elif appt.status == 'in_consultation' %}
+                        Started: {{ appt.consultation_started_at|time:"H:i" }}
+                    {% elif appt.status == 'completed' %}
+                        Duration: {{ appt.consultation.duration_minutes }}m
+                    {% endif %}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                    {% if appt.status == 'scheduled' %}
+                        <button hx-post="{% url 'update_status' appt.id %}" hx-vals='{"status": "waiting"}' hx-target="#queue-table" class="text-blue-600 hover:text-blue-900">Arrived</button>
+                    {% elif appt.status == 'waiting' %}
+                        <button hx-post="{% url 'update_status' appt.id %}" hx-vals='{"status": "in_consultation"}' hx-target="#queue-table" class="text-green-600 hover:text-green-900 font-bold">Start</button>
+                        <button hx-post="{% url 'update_status' appt.id %}" hx-vals='{"status": "no_show"}' hx-target="#queue-table" class="text-gray-400 hover:text-gray-600">No Show</button>
+                    {% elif appt.status == 'in_consultation' %}
+                        <a href="{% url 'consultation_form' appt.id %}" class="text-blue-600 hover:text-blue-900 font-bold">Consult</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="px-6 py-10 text-center text-gray-400 italic">No appointments for today.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

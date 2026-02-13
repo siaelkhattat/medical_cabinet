@@ -1,0 +1,30 @@
+<ul class="py-1">
+    {% for patient in patients %}
+    <li class="px-4 py-2 hover:bg-gray-100 cursor-pointer flex justify-between items-center" 
+        onclick="if(confirm('Add {{ patient }} to queue?')) { 
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '{% url 'add_to_queue' %}';
+            const csrf = document.createElement('input');
+            csrf.type = 'hidden';
+            csrf.name = 'csrfmiddlewaretoken';
+            csrf.value = '{{ csrf_token }}';
+            const pid = document.createElement('input');
+            pid.type = 'hidden';
+            pid.name = 'patient_id';
+            pid.value = '{{ patient.id }}';
+            form.appendChild(csrf);
+            form.appendChild(pid);
+            document.body.appendChild(form);
+            form.submit();
+        }">
+        <div>
+            <div class="text-sm font-bold text-gray-900">{{ patient }}</div>
+            <div class="text-xs text-gray-500">{{ patient.phone_primary }}</div>
+        </div>
+        <span class="text-blue-600 text-xs font-bold">+ Add</span>
+    </li>
+    {% empty %}
+    <li class="px-4 py-2 text-sm text-gray-500 italic">No patients found.</li>
+    {% endfor %}
+</ul>

@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-bold text-gray-800">Patient Profile</h1>
+        <a href="{% url 'patient_list' %}" class="text-blue-600 hover:underline">← Back to List</a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Patient Info Card -->
+        <div class="bg-white rounded-lg shadow border border-gray-200 p-6 space-y-4">
+            <div class="flex items-center space-x-4">
+                <div class="h-16 w-16 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-2xl font-bold">
+                    {{ patient.first_name|first }}{{ patient.last_name|first }}
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-gray-900">{{ patient }}</h2>
+                    <p class="text-sm text-gray-500">{{ patient.phone_primary }}</p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 pt-4 border-t">
+                <div>
+                    <p class="text-xs text-gray-400 uppercase font-bold">Gender</p>
+                    <p class="text-sm">{{ patient.get_gender_display }}</p>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-400 uppercase font-bold">Language</p>
+                    <p class="text-sm">{{ patient.get_preferred_language_display }}</p>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-400 uppercase font-bold">Total Visits</p>
+                    <p class="text-sm">{{ patient.total_visits }}</p>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-400 uppercase font-bold">Last Visit</p>
+                    <p class="text-sm">{{ patient.last_visit_date|default:"Never" }}</p>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t">
+                <p class="text-xs text-gray-400 uppercase font-bold mb-2">Chronic Conditions</p>
+                <div class="flex flex-wrap gap-2">
+                    {% for condition in patient.chronic_conditions %}
+                        <span class="px-2 py-1 bg-red-50 text-red-700 text-xs rounded border border-red-100">{{ condition }}</span>
+                    {% empty %}
+                        <p class="text-sm text-gray-400 italic">None recorded.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="pt-4 border-t">
+                <p class="text-xs text-gray-400 uppercase font-bold mb-2">Allergies</p>
+                <div class="flex flex-wrap gap-2">
+                    {% for allergy in patient.allergies %}
+                        <span class="px-2 py-1 bg-orange-50 text-orange-700 text-xs rounded border border-orange-100">{{ allergy }}</span>
+                    {% empty %}
+                        <p class="text-sm text-gray-400 italic">None recorded.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Medical History Timeline -->
+        <div class="lg:col-span-2 space-y-4">
+            <h3 class="text-lg font-bold text-gray-800">Medical History</h3>
+            <div class="bg-white rounded-lg shadow border border-gray-200 overflow-hidden">
+                <div class="divide-y divide-gray-200">
+                    {% for consult in history %}
+                    <div class="p-6 hover:bg-gray-50 transition">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-sm font-bold text-gray-900">{{ consult.appointment.appointment_date|date:"F d, Y" }}</span>
+                            <span class="px-2 py-1 bg-green-50 text-green-700 text-xs font-bold rounded">Completed</span>
+                        </div>
+                        <div class="space-y-3">
+                            <div>
+                                <p class="text-xs text-gray-400 uppercase font-bold">Diagnosis</p>
+                                <p class="text-sm text-gray-800">{{ consult.diagnosis }}</p>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <p class="text-xs text-gray-400 uppercase font-bold">Symptoms</p>
+                                    <p class="text-sm text-gray-600">{{ consult.symptoms|join:", "|default:"-" }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-400 uppercase font-bold">Duration</p>
+                                    <p class="text-sm text-gray-600">{{ consult.duration_minutes }} minutes</p>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-400 uppercase font-bold">Prescription</p>
+                                <div class="mt-1 p-3 bg-gray-50 rounded border font-mono text-xs whitespace-pre-wrap text-gray-700">{% for item in consult.prescription %}{{ item.item }}{% if not forloop.last %}&#10;{% endif %}{% endfor %}</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="p-10 text-center text-gray-400 italic">No previous consultations found.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
