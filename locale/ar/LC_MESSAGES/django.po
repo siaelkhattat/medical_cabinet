@@ -1,0 +1,231 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: medical_cabinet 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-02-14 00:00+0000\n"
+"PO-Revision-Date: 2026-02-14 00:00+0000\n"
+"Last-Translator: AI\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Medical Cabinet Queue"
+msgstr "طابور العيادة الطبية"
+
+msgid "Cabinet Er-Raki"
+msgstr "عيادة الرّاكي"
+
+msgid "Assistant"
+msgstr "المساعد"
+
+msgid "Patients"
+msgstr "المرضى"
+
+msgid "SMS Notifications"
+msgstr "إشعارات الرسائل النصيّة"
+
+msgid "Doctor"
+msgstr "الطبيب"
+
+msgid "Admin"
+msgstr "المدير"
+
+msgid "Django Admin"
+msgstr "لوحة إدارة جانغو"
+
+msgid "Login"
+msgstr "تسجيل الدخول"
+
+msgid "Hello"
+msgstr "مرحباً"
+
+msgid "Logout"
+msgstr "تسجيل الخروج"
+
+msgid "NEXT PATIENT"
+msgstr "المريض التالي"
+
+msgid "Complaint"
+msgstr "الشكوى"
+
+msgid "Last visit"
+msgstr "آخر زيارة"
+
+msgid "Never"
+msgstr "لا يوجد"
+
+msgid "total"
+msgstr "الإجمالي"
+
+msgid "Notes from last visit"
+msgstr "ملاحظات الزيارة السابقة"
+
+msgid "START CONSULTATION"
+msgstr "بدء الاستشارة"
+
+msgid "No patients waiting."
+msgstr "لا يوجد مرضى في الانتظار."
+
+msgid "In Consultation"
+msgstr "استشارة جارية"
+
+msgid "started"
+msgstr "بدأت"
+
+msgid "OPEN CONSULTATION VIEW"
+msgstr "فتح واجهة الاستشارة"
+
+msgid "Consultation"
+msgstr "الاستشارة"
+
+msgid "years"
+msgstr "سنة"
+
+msgid "Duration"
+msgstr "المدّة"
+
+msgid "Previous visit"
+msgstr "الزيارة السابقة"
+
+msgid "No previous notes."
+msgstr "لا توجد ملاحظات سابقة."
+
+msgid "Notes for this consultation"
+msgstr "ملاحظات هذه الاستشارة"
+
+msgid "Write notes here"
+msgstr "اكتب الملاحظات هنا"
+
+msgid "Complete Consultation"
+msgstr "إنهاء الاستشارة"
+
+msgid "Day Summary"
+msgstr "ملخّص اليوم"
+
+msgid "Patients seen"
+msgstr "عدد المرضى"
+
+msgid "Total time"
+msgstr "المدّة الإجمالية"
+
+msgid "Average duration"
+msgstr "المتوسط"
+
+msgid "Fastest"
+msgstr "الأسرع"
+
+msgid "Longest"
+msgstr "الأطول"
+
+msgid "Median"
+msgstr "الوسيط"
+
+msgid "Export PDF"
+msgstr "تصدير PDF"
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Consultations"
+msgstr "الاستشارات"
+
+msgid "No consultations today."
+msgstr "لا توجد استشارات اليوم."
+
+msgid "Phone"
+msgstr "الهاتف"
+
+msgid "Total visits"
+msgstr "إجمالي الزيارات"
+
+msgid "History"
+msgstr "السجل"
+
+msgid "No notes"
+msgstr "لا توجد ملاحظات"
+
+msgid "No history yet."
+msgstr "لا يوجد سجل بعد."
+
+msgid "Total Patients"
+msgstr "إجمالي المرضى"
+
+msgid "Waiting"
+msgstr "في الانتظار"
+
+msgid "Completed"
+msgstr "مكتملة"
+
+msgid "Avg Wait Time"
+msgstr "متوسط وقت الانتظار"
+
+msgid "Today's Queue"
+msgstr "طابور اليوم"
+
+msgid "Print Queue"
+msgstr "طباعة الطابور"
+
+msgid "Refresh"
+msgstr "تحديث"
+
+msgid "Revenue Summary"
+msgstr "ملخّص الإيرادات"
+
+msgid "Today"
+msgstr "اليوم"
+
+msgid "paid"
+msgstr "مدفوعة"
+
+msgid "unpaid"
+msgstr "غير مدفوعة"
+
+msgid "NOTIFY NOW"
+msgstr "إشعار الآن"
+
+msgid "Add Patient to Queue"
+msgstr "إضافة مريض إلى الطابور"
+
+msgid "Search patient name or phone..."
+msgstr "ابحث باسم المريض أو الهاتف..."
+
+msgid "New Patient Registration"
+msgstr "تسجيل مريض جديد"
+
+msgid "Register Patient"
+msgstr "تسجيل المريض"
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "Age"
+msgstr "العمر"
+
+msgid "Gender"
+msgstr "الجنس"
+
+msgid "Other"
+msgstr "آخر"
+
+msgid "Chief Complaint"
+msgstr "الشكوى الرئيسية"
+
+msgid "Blood pressure check"
+msgstr "فحص ضغط الدم"
+
+msgid "Consultation Fee"
+msgstr "رسوم الاستشارة"
+
+msgid "Payment"
+msgstr "الدفع"
+
+msgid "Paid Cash Now"
+msgstr "مدفوع نقدًا الآن"
+
+msgid "Unpaid"
+msgstr "غير مدفوع"
+
+msgid "ADD TO QUEUE"
+msgstr "إضافة إلى الطابور"

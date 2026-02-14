@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+  <div class="bg-white rounded shadow border border-green-200 p-6">
+    <h2 class="text-xl font-bold text-green-700">{% trans "Day Summary" %} - {{ date|date:"l d F Y" }}</h2>
+    <div class="mt-2 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-700">
+      <div>{% trans "Patients seen" %}: {{ stats.total }}</div>
+      <div>{% trans "Total time" %}: {{ stats.total_human }}</div>
+      <div>{% trans "Average duration" %}: {{ stats.avg_human }}</div>
+    </div>
+    <div class="mt-2 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-700">
+      <div>⏱️ {% trans "Fastest" %}: {{ stats.fastest_human }}</div>
+      <div>⏱️ {% trans "Longest" %}: {{ stats.longest_human }}</div>
+      <div>⏱️ {% trans "Median" %}: {{ stats.median_human }}</div>
+    </div>
+    <div class="mt-4">
+      <button onclick="window.print()" class="px-3 py-1 bg-gray-100 text-gray-700 rounded">{% trans "Export PDF" %}</button>
+      <a href="{% url 'doctor_dashboard' %}" class="ml-2 text-blue-600 hover:underline">{% trans "Close" %}</a>
+    </div>
+  </div>
+
+  <div class="bg-white rounded shadow border border-gray-200">
+    <div class="p-4 border-b font-semibold text-gray-700">{% trans "Consultations" %}</div>
+    <div class="divide-y">
+      {% for a in appointments %}
+      <div class="p-4 text-sm text-gray-700">
+        <div class="font-bold">{{ a.consultation_started_at|time:"H:i" }} - {{ a.patient }}</div>
+        <div>{% trans "Duration" %}: {{ a.duration_seconds|default:0 }}s</div>
+      </div>
+      {% empty %}
+      <div class="p-10 text-center text-gray-400 italic">{% trans "No consultations today." %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

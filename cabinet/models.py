@@ -2,6 +2,7 @@ from django.db import models
 from django.utils import timezone
 from django.core.validators import MinValueValidator
 from decimal import Decimal
+from django.contrib.auth.models import User
 
 class Patient(models.Model):
     GENDER_CHOICES = [
@@ -9,23 +10,16 @@ class Patient(models.Model):
         ('F', 'Female'),
         ('Other', 'Other'),
     ]
-    LANGUAGE_CHOICES = [
-        ('fr', 'French'),
-        ('ar', 'Arabic'),
-        ('darija', 'Darija'),
-    ]
 
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
     phone_primary = models.CharField(max_length=20, unique=True)
-    phone_secondary = models.CharField(max_length=20, blank=True, null=True)
     date_of_birth = models.DateField(blank=True, null=True)
+    age = models.IntegerField(blank=True, null=True)
     gender = models.CharField(max_length=10, choices=GENDER_CHOICES)
-    allergies = models.JSONField(default=list, blank=True)
-    chronic_conditions = models.JSONField(default=list, blank=True)
-    preferred_language = models.CharField(max_length=10, choices=LANGUAGE_CHOICES, default='fr')
     total_visits = models.IntegerField(default=0)
     last_visit_date = models.DateField(blank=True, null=True)
+    preferred_language = models.CharField(max_length=5, blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -52,6 +46,11 @@ class Appointment(models.Model):
     estimated_wait_minutes = models.IntegerField(blank=True, null=True)
     estimated_consultation_minutes = models.IntegerField(blank=True, null=True)
     reminder_sent = models.BooleanField(default=False)
+    consultation_fee = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('150.00'), validators=[MinValueValidator(Decimal('0.00'))])
+    payment_status = models.BooleanField(default=True)
+    payment_received_at = models.DateTimeField(blank=True, null=True)
+    doctor_notes = models.TextField(blank=True, null=True)
+    duration_seconds = models.IntegerField(blank=True, null=True, validators=[MinValueValidator(0)])
     
     created_at = models.DateTimeField(auto_now_add=True)
     arrived_at = models.DateTimeField(blank=True, null=True)
@@ -65,32 +64,17 @@ class Appointment(models.Model):
     def __str__(self):
         return f"Appt {self.position} on {self.appointment_date} - {self.patient}"
 
-class Consultation(models.Model):
-    PAYMENT_STATUS_CHOICES = [
-        ('paid', 'Paid'),
-        ('unpaid', 'Unpaid'),
-        ('partial', 'Partial'),
-    ]
+class DoctorBreak(models.Model):
+    doctor = models.ForeignKey(User, on_delete=models.CASCADE, related_name='breaks')
+    started_at = models.DateTimeField(auto_now_add=True)
+    ended_at = models.DateTimeField(blank=True, null=True)
 
-    appointment = models.OneToOneField(Appointment, on_delete=models.CASCADE, related_name='consultation')
-    patient = models.ForeignKey(Patient, on_delete=models.CASCADE, related_name='consultations')
-    diagnosis = models.TextField()
-    symptoms = models.JSONField(default=list, blank=True)
-    prescription = models.JSONField(default=list, blank=True)
-    consultation_fee = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal('0.00'))])
-    payment_status = models.CharField(max_length=10, choices=PAYMENT_STATUS_CHOICES, default='unpaid')
-    duration_minutes = models.IntegerField(blank=True, null=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    def save(self, *args, **kwargs):
-        if self.appointment.consultation_started_at and self.appointment.consultation_ended_at:
-            delta = self.appointment.consultation_ended_at - self.appointment.consultation_started_at
-            self.duration_minutes = int(delta.total_seconds() / 60)
-        super().save(*args, **kwargs)
+    @property
+    def is_active(self):
+        return self.ended_at is None
 
     def __str__(self):
-        return f"Consultation for {self.patient} on {self.appointment.appointment_date}"
+        return f"Break by {self.doctor} at {self.started_at}"
 
 class QueueEvent(models.Model):
     EVENT_TYPE_CHOICES = [
@@ -117,3 +101,16 @@ class SystemConfig(models.Model):
 
     def __str__(self):
         return self.config_key
+
+class UserProfile(models.Model):
+    ROLE_CHOICES = [
+        ('admin', 'Admin'),
+        ('doctor', 'Doctor'),
+        ('assistant', 'Assistant'),
+    ]
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES)
+    preferred_language = models.CharField(max_length=5, blank=True, null=True)
+
+    def __str__(self):
+        return f"{self.user} ({self.role})"

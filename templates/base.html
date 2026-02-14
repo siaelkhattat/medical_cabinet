@@ -1,11 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+{% load i18n %}
+<html lang="{{ LANGUAGE_CODE|default:'en' }}"{% if LANGUAGE_CODE == 'ar' %} dir="rtl"{% endif %}>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Medical Cabinet Queue</title>
+    <title>{% trans "Medical Cabinet Queue" %}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <style>
         .htmx-indicator { display: none; }
         .htmx-request .htmx-indicator { display: block; }
@@ -35,15 +39,35 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
                 <div class="flex items-center">
-                    <a href="{% url 'dashboard' %}" class="text-xl font-bold">Cabinet Er-Raki</a>
+                    <a href="{% url 'assistant_dashboard' %}" class="text-xl font-bold">{% trans "Cabinet Er-Raki" %}</a>
                     <div class="ml-10 flex items-baseline space-x-4">
-                        <a href="{% url 'dashboard' %}" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-500">Dashboard</a>
-                        <a href="{% url 'patient_list' %}" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-500">Patients</a>
-                        <a href="{% url 'sms_notify_list' %}" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-500">SMS Notifications</a>
+                        {% if request.user.is_authenticated and request.user.profile %}
+                            {% if request.user.profile.role == 'assistant' %}
+                                <a href="{% url 'assistant_dashboard' %}" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-500">{% trans "Assistant" %}</a>
+                                <a href="{% url 'patient_list' %}" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-500">{% trans "Patients" %}</a>
+                                <a href="{% url 'sms_notify_list' %}" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-500">{% trans "SMS Notifications" %}</a>
+                            {% elif request.user.profile.role == 'doctor' %}
+                                <a href="{% url 'doctor_dashboard' %}" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-green-600">{% trans "Doctor" %}</a>
+                            {% elif request.user.profile.role == 'admin' %}
+                                <a href="{% url 'admin_panel' %}" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-600">{% trans "Admin" %}</a>
+                                <a href="/admin/" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-gray-600">{% trans "Django Admin" %}</a>
+                            {% endif %}
+                        {% else %}
+                            <a href="/accounts/login/" class="px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-500">{% trans "Login" %}</a>
+                        {% endif %}
                     </div>
                 </div>
                 <div class="flex items-center space-x-4">
                     <span id="clock" class="text-sm font-mono"></span>
+                    <div class="text-sm">
+                        🌐 <a href="{% url 'switch_language' 'fr' %}" class="underline">Français</a> | <a href="{% url 'switch_language' 'ar' %}" class="underline">العربية</a>
+                    </div>
+                    {% if request.user.is_authenticated %}
+                        <span class="text-sm">{% trans "Hello" %}, {{ request.user.username }}{% if request.user.profile %} ({{ request.user.profile.role }}){% endif %}</span>
+                        <a href="{% url 'logout' %}" class="px-3 py-1 rounded-md text-sm bg-white text-blue-600">{% trans "Logout" %}</a>
+                    {% else %}
+                        <a href="/accounts/login/" class="px-3 py-1 rounded-md text-sm bg-white text-blue-600">{% trans "Login" %}</a>
+                    {% endif %}
                 </div>
             </div>
         </div>

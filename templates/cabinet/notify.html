@@ -19,16 +19,28 @@
                         <h3 class="text-lg font-bold text-gray-900">{{ appt.patient }}</h3>
                         <p class="text-sm text-gray-500">Position #{{ appt.position }} | Phone: {{ appt.patient.phone_primary }}</p>
                     </div>
-                    <span class="px-2 py-1 bg-yellow-100 text-yellow-800 text-xs font-bold rounded">Waiting</span>
+                    <span class="px-2 py-1 {% if appt.reminder_sent %}bg-green-100 text-green-800{% else %}bg-yellow-100 text-yellow-800{% endif %} text-xs font-bold rounded">
+                        {% if appt.reminder_sent %}Sent{% else %}Waiting{% endif %}
+                    </span>
                 </div>
                 
                 <div class="relative bg-gray-50 p-4 rounded border border-gray-200">
                     <p id="msg-{{ appt.id }}" class="text-sm text-gray-800">
-                        Bonjour {{ appt.patient.first_name }}, vous êtes #{{ appt.position }} dans la file d'attente. Venez dans ~{{ appt.estimated_wait_minutes }} min au cabinet Dr Er-Raki.
+                        {% if appt.patient.preferred_language == 'ar' %}
+                        {% load numerals %}مرحبا {{ appt.patient.first_name }}، أنت رقم {{ appt.position|to_arabic_numerals }}. تعال بعد ~{{ appt.estimated_wait_minutes|to_arabic_numerals }} دقيقة إلى عيادة الدكتور الراكي.
+                        {% else %}
+                        Bonjour {{ appt.patient.first_name }}, vous êtes #{{ appt.position }}. Venez dans ~{{ appt.estimated_wait_minutes }} min au cabinet Dr Er-Raki.
+                        {% endif %}
                     </p>
                     <button onclick="copyMessage('msg-{{ appt.id }}', this)" class="absolute top-2 right-2 bg-white border px-3 py-1 rounded text-xs hover:bg-gray-100 shadow-sm">
                         Copy Text
                     </button>
+                </div>
+                <div class="mt-3">
+                    <form action="{% url 'mark_sms_sent' appt.id %}" method="post">
+                        {% csrf_token %}
+                        <button class="px-3 py-1 bg-blue-600 text-white rounded text-xs">Mark Sent</button>
+                    </form>
                 </div>
             </div>
             {% empty %}

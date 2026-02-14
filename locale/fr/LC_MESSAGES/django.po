@@ -1,0 +1,231 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: medical_cabinet 1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-02-14 00:00+0000\n"
+"PO-Revision-Date: 2026-02-14 00:00+0000\n"
+"Last-Translator: AI\n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Medical Cabinet Queue"
+msgstr "File d'attente du cabinet médical"
+
+msgid "Cabinet Er-Raki"
+msgstr "Cabinet Er-Raki"
+
+msgid "Assistant"
+msgstr "Assistant"
+
+msgid "Patients"
+msgstr "Patients"
+
+msgid "SMS Notifications"
+msgstr "Notifications SMS"
+
+msgid "Doctor"
+msgstr "Docteur"
+
+msgid "Admin"
+msgstr "Admin"
+
+msgid "Django Admin"
+msgstr "Administration Django"
+
+msgid "Login"
+msgstr "Connexion"
+
+msgid "Hello"
+msgstr "Bonjour"
+
+msgid "Logout"
+msgstr "Déconnexion"
+
+msgid "NEXT PATIENT"
+msgstr "PROCHAIN PATIENT"
+
+msgid "Complaint"
+msgstr "Motif"
+
+msgid "Last visit"
+msgstr "Dernière visite"
+
+msgid "Never"
+msgstr "Jamais"
+
+msgid "total"
+msgstr "total"
+
+msgid "Notes from last visit"
+msgstr "Notes de la dernière visite"
+
+msgid "START CONSULTATION"
+msgstr "DÉMARRER LA CONSULTATION"
+
+msgid "No patients waiting."
+msgstr "Aucun patient en attente."
+
+msgid "In Consultation"
+msgstr "En consultation"
+
+msgid "started"
+msgstr "commencée"
+
+msgid "OPEN CONSULTATION VIEW"
+msgstr "OUVRIR LA VUE DE CONSULTATION"
+
+msgid "Consultation"
+msgstr "Consultation"
+
+msgid "years"
+msgstr "ans"
+
+msgid "Duration"
+msgstr "Durée"
+
+msgid "Previous visit"
+msgstr "Visite précédente"
+
+msgid "No previous notes."
+msgstr "Aucune note précédente."
+
+msgid "Notes for this consultation"
+msgstr "Notes de cette consultation"
+
+msgid "Write notes here"
+msgstr "Écrire les notes ici"
+
+msgid "Complete Consultation"
+msgstr "Terminer la consultation"
+
+msgid "Day Summary"
+msgstr "Résumé du Jour"
+
+msgid "Patients seen"
+msgstr "Patients vus"
+
+msgid "Total time"
+msgstr "Temps total"
+
+msgid "Average duration"
+msgstr "Durée moyenne"
+
+msgid "Fastest"
+msgstr "Plus rapide"
+
+msgid "Longest"
+msgstr "Plus longue"
+
+msgid "Median"
+msgstr "Médiane"
+
+msgid "Export PDF"
+msgstr "Exporter PDF"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Consultations"
+msgstr "Consultations"
+
+msgid "No consultations today."
+msgstr "Aucune consultation aujourd'hui."
+
+msgid "Phone"
+msgstr "Téléphone"
+
+msgid "Total visits"
+msgstr "Nombre de visites"
+
+msgid "History"
+msgstr "Historique"
+
+msgid "No notes"
+msgstr "Aucune note"
+
+msgid "No history yet."
+msgstr "Pas encore d'historique."
+
+msgid "Total Patients"
+msgstr "Nombre total de patients"
+
+msgid "Waiting"
+msgstr "En attente"
+
+msgid "Completed"
+msgstr "Terminées"
+
+msgid "Avg Wait Time"
+msgstr "Temps d'attente moyen"
+
+msgid "Today's Queue"
+msgstr "File d'aujourd'hui"
+
+msgid "Print Queue"
+msgstr "Imprimer la file"
+
+msgid "Refresh"
+msgstr "Actualiser"
+
+msgid "Revenue Summary"
+msgstr "Résumé des revenus"
+
+msgid "Today"
+msgstr "Aujourd'hui"
+
+msgid "paid"
+msgstr "payés"
+
+msgid "unpaid"
+msgstr "impayés"
+
+msgid "NOTIFY NOW"
+msgstr "Notifier maintenant"
+
+msgid "Add Patient to Queue"
+msgstr "Ajouter un patient à la file"
+
+msgid "Search patient name or phone..."
+msgstr "Rechercher nom du patient ou téléphone..."
+
+msgid "New Patient Registration"
+msgstr "Enregistrement d'un nouveau patient"
+
+msgid "Register Patient"
+msgstr "Enregistrer un patient"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Age"
+msgstr "Âge"
+
+msgid "Gender"
+msgstr "Sexe"
+
+msgid "Other"
+msgstr "Autre"
+
+msgid "Chief Complaint"
+msgstr "Motif principal"
+
+msgid "Blood pressure check"
+msgstr "Contrôle de la tension"
+
+msgid "Consultation Fee"
+msgstr "Frais de consultation"
+
+msgid "Payment"
+msgstr "Paiement"
+
+msgid "Paid Cash Now"
+msgstr "Payé en espèces maintenant"
+
+msgid "Unpaid"
+msgstr "Impayé"
+
+msgid "ADD TO QUEUE"
+msgstr "Ajouter à la file"

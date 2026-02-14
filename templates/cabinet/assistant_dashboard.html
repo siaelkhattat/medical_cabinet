@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 no-print">
+        <div class="bg-white p-4 rounded-lg shadow border-l-4 border-blue-500">
+            <p class="text-sm text-gray-500 uppercase font-bold">{% trans "Total Patients" %}</p>
+            <p class="text-2xl font-semibold">{{ stats.total }}</p>
+        </div>
+        <div class="bg-white p-4 rounded-lg shadow border-l-4 border-yellow-500">
+            <p class="text-sm text-gray-500 uppercase font-bold">{% trans "Waiting" %}</p>
+            <p class="text-2xl font-semibold">{{ stats.waiting }}</p>
+        </div>
+        <div class="bg-white p-4 rounded-lg shadow border-l-4 border-green-500">
+            <p class="text-sm text-gray-500 uppercase font-bold">{% trans "Completed" %}</p>
+            <p class="text-2xl font-semibold">{{ stats.completed }}</p>
+        </div>
+        <div class="bg-white p-4 rounded-lg shadow border-l-4 border-purple-500">
+            <p class="text-sm text-gray-500 uppercase font-bold">{% trans "Avg Wait Time" %}</p>
+            <p class="text-2xl font-semibold">{{ stats.avg_wait }} min</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold text-gray-800">{% trans "Today's Queue" %} - {{ today|date:"M d, Y" }}</h2>
+                <div class="flex items-center space-x-2">
+                    <span class="htmx-indicator animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></span>
+                    <button onclick="window.print()" class="bg-gray-100 text-gray-700 px-3 py-1 rounded text-sm hover:bg-gray-200 transition">{% trans "Print Queue" %}</button>
+                    <button hx-get="{% url 'assistant_dashboard' %}" hx-target="#queue-table" hx-indicator=".htmx-indicator" class="bg-blue-100 text-blue-700 px-3 py-1 rounded text-sm hover:bg-blue-200 transition">{% trans "Refresh" %}</button>
+                </div>
+            </div>
+
+            <div id="queue-table" hx-get="{% url 'assistant_dashboard' %}" hx-trigger="every 30s" hx-swap="innerHTML">
+                {% include 'cabinet/partials/queue_table.html' %}
+            </div>
+        </div>
+
+        <div class="space-y-6 no-print">
+            <div class="bg-white p-6 rounded-lg shadow border border-blue-200">
+                <h3 class="font-bold text-blue-700 mb-4">{% trans "Revenue Summary" %}</h3>
+                <p class="text-sm text-gray-600">{% trans "Today" %}: <span class="font-bold">{{ total_revenue }} MAD</span> ({{ paid_today }} {% trans "paid" %}, {{ unpaid_today }} {% trans "unpaid" %})</p>
+                <div class="mt-4">
+                    <a href="{% url 'sms_notify_list' %}" class="inline-block text-center bg-blue-600 text-white px-3 py-2 rounded-md hover:bg-blue-700">{% trans "NOTIFY NOW" %}</a>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-lg shadow border border-gray-200">
+                <h3 class="font-bold text-gray-700 mb-4">{% trans "Add Patient to Queue" %}</h3>
+                <div class="relative">
+                    <input type="text" 
+                           name="q" 
+                           placeholder="{% trans 'Search patient name or phone...' %}" 
+                           class="w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none"
+                           hx-get="{% url 'patient_search_partial' %}" 
+                           hx-trigger="keyup changed delay:300ms" 
+                           hx-target="#search-results">
+                    <div id="search-results" class="absolute z-10 w-full bg-white border rounded-b-md shadow-lg empty:hidden"></div>
+                </div>
+                
+                <div class="mt-4 pt-4 border-t">
+                    <button onclick="document.getElementById('new-patient-modal').classList.remove('hidden')" class="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition">+ {% trans "New Patient Registration" %}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="new-patient-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg w-full max-w-md p-6">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-bold">{% trans "Register Patient" %}</h3>
+            <button onclick="document.getElementById('new-patient-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-600">&times;</button>
+        </div>
+        <form action="{% url 'create_patient' %}" method="POST" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="block text-sm font-medium text-gray-700">{% trans "Name" %}</label>
+                <input type="text" name="full_name" required class="w-full border rounded px-3 py-2" placeholder="Fatima Benali">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">{% trans "Phone" %}</label>
+                <input type="text" name="phone" required class="w-full border rounded px-3 py-2" placeholder="+212612345678">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">{% trans "Age" %}</label>
+                    <input type="number" name="age" class="w-full border rounded px-3 py-2" placeholder="68">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">{% trans "Gender" %}</label>
+                    <div class="flex items-center space-x-4 mt-2">
+                        <label class="inline-flex items-center"><input type="radio" name="gender" value="M" class="mr-2"> M</label>
+                        <label class="inline-flex items-center"><input type="radio" name="gender" value="F" checked class="mr-2"> F</label>
+                        <label class="inline-flex items-center"><input type="radio" name="gender" value="Other" class="mr-2"> {% trans "Other" %}</label>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">{% trans "Chief Complaint" %}</label>
+                <input type="text" name="chief_complaint" required class="w-full border rounded px-3 py-2" placeholder="{% trans 'Blood pressure check' %}">
+            </div>
+            <div class="border-t pt-4">
+                <label class="block text-sm font-bold text-gray-700">{% trans "Consultation Fee" %}</label>
+                <div class="flex items-center space-x-2">
+                    <input type="number" name="fee" value="150" class="border rounded px-3 py-2 w-24"> <span>MAD</span>
+                </div>
+                <div class="mt-3">
+                    <label class="block text-sm font-bold text-gray-700">{% trans "Payment" %}</label>
+                    <div class="flex items-center space-x-4 mt-1">
+                        <label class="inline-flex items-center"><input type="radio" name="paid" value="true" checked class="mr-2"> {% trans "Paid Cash Now" %}</label>
+                        <label class="inline-flex items-center"><input type="radio" name="paid" value="false" class="mr-2"> {% trans "Unpaid" %}</label>
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700">{% trans "ADD TO QUEUE" %}</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

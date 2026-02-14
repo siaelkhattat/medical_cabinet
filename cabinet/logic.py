@@ -2,7 +2,7 @@ import datetime
 from django.utils import timezone
 from django.db import transaction
 from django.db.models import Max, F
-from .models import Patient, Appointment, Consultation, QueueEvent, SystemConfig
+from .models import Patient, Appointment, QueueEvent, SystemConfig
 import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 import joblib
@@ -213,3 +213,16 @@ class QueueManager:
         )
         
         return appointment
+
+    def recalculate_wait_times(self):
+        today = timezone.now().date()
+        appointments = Appointment.objects.filter(
+            appointment_date=today,
+            status__in=['waiting', 'in_consultation']
+        ).order_by('position')
+        total = 0
+        for appt in appointments:
+            appt.estimated_consultation_minutes = self.predict_consultation_duration(appt)
+            appt.estimated_wait_minutes = total
+            appt.save()
+            total += appt.estimated_consultation_minutes
