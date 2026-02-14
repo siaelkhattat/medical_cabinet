@@ -7,3 +7,4 @@ scikit-learn
 pandas
 django-htmx
 gunicorn
+dotenv 
