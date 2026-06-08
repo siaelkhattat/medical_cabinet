@@ -11,6 +11,7 @@ urlpatterns = [
     path('queue/add/', views.add_to_queue, name='add_to_queue'),
     path('queue/<int:appointment_id>/status/', views.update_status, name='update_status'),
     path('queue/<int:appointment_id>/complete/', views.complete_consultation, name='complete_consultation'),
+    path('queue/live/', views.live_queue, name='live_queue'),
     path('patients/', views.patient_list, name='patient_list'),
     path('patients/search-partial/', views.patient_search_partial, name='patient_search_partial'),
     path('patients/create/', views.create_patient, name='create_patient'),

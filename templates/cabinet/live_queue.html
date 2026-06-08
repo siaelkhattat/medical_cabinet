@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+{% load i18n %}
+<html lang="{{ LANGUAGE_CODE|default:'fr' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File d'attente - {{ doctor_name }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <!-- Auto-refresh every 60 seconds -->
+    <meta http-equiv="refresh" content="60">
+    <style>
+        :root {
+            --bg: #f3f8ff;
+            --card: #ffffff;
+            --line: #dbeafe;
+            --text: #0f172a;
+            --muted: #475569;
+            --accent: #2563eb;
+            --ok-bg: #ecfeff;
+            --ok-text: #0f766e;
+            --warn-bg: #fff7ed;
+            --warn-text: #c2410c;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top, #e0ecff 0%, var(--bg) 40%, #edf4ff 100%);
+            color: var(--text);
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+
+    <!-- TOP BANNER -->
+    <header class="bg-white/90 backdrop-blur border-b border-blue-100 px-10 py-7 flex items-center justify-between shrink-0 shadow-sm">
+        <div class="flex items-center gap-6">
+            <div class="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-md">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+            </div>
+            <div>
+                <h1 class="text-3xl font-black tracking-tight text-slate-900">{{ doctor_name }}</h1>
+                <p class="text-slate-500 font-semibold text-lg mt-1">Tableau d'accueil - File d'attente</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-8">
+            <!-- Current Patient Indicator -->
+            <div class="bg-emerald-50 border border-emerald-200 px-6 py-4 rounded-2xl flex items-center gap-4">
+                <span class="relative flex h-5 w-5">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-5 w-5 bg-emerald-500"></span>
+                </span>
+                <div>
+                    <p class="text-emerald-700 text-xs font-bold uppercase tracking-widest">En consultation</p>
+                    <p class="text-2xl font-black text-emerald-900">{% if current_patient %}{{ current_patient }}{% else %}---{% endif %}</p>
+                </div>
+            </div>
+            
+            <!-- Clock -->
+            <div class="text-right w-48">
+                <p id="clock-time" class="text-5xl font-black tracking-tighter text-slate-900"></p>
+                <p id="clock-date" class="text-slate-500 font-bold uppercase tracking-widest text-sm mt-2"></p>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 p-10 flex flex-col overflow-hidden">
+        
+        <div class="flex items-center justify-between mb-8">
+            <h2 class="text-2xl font-black text-slate-800 uppercase tracking-widest">Prochains Patients</h2>
+            
+            {% if accumulated_delay > 10 %}
+            <div class="bg-amber-50 px-4 py-2 rounded-xl border border-amber-200 flex items-center gap-3">
+                <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span class="text-amber-800 font-semibold text-sm">Le docteur consacre le temps nécessaire à chaque cas. Merci de votre patience.</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- QUEUE LIST -->
+        <div class="flex-1 overflow-y-auto pr-2 space-y-5 pb-10">
+            {% for appt in waiting_patients %}
+            <div class="bg-white border border-blue-100 rounded-3xl p-7 flex items-center justify-between transition-all shadow-sm {% if forloop.counter == 1 %}ring-4 ring-blue-100{% endif %}">
+                <div class="flex items-center gap-6">
+                    <div class="w-24 h-24 bg-blue-50 rounded-2xl flex flex-col items-center justify-center border border-blue-200">
+                        <span class="text-blue-500 text-xs font-bold uppercase mb-1">Num</span>
+                        <span class="text-4xl font-black text-blue-700">#{{ appt.position }}</span>
+                    </div>
+                    
+                    <div>
+                        <div class="flex items-center gap-3">
+                            <h3 class="text-4xl font-black text-slate-900 tracking-tight">{{ appt.name }}</h3>
+                            {% if appt.is_emergency %}
+                            <span class="bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1 rounded-lg text-sm font-bold uppercase tracking-wider">Urgence</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex gap-6">
+                    <!-- Expected Time -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl px-6 py-4 flex flex-col justify-center min-w-[180px]">
+                        <span class="text-slate-500 text-xs font-bold uppercase tracking-widest mb-1">Passage prévu</span>
+                        <span class="text-3xl font-black text-slate-800">{{ appt.expected_time|time:"H:i" }}</span>
+                    </div>
+
+                    <!-- Wait Time -->
+                    <div class="rounded-2xl px-6 py-4 flex flex-col justify-center min-w-[210px] border {% if appt.wait_minutes < 30 %}bg-cyan-50 border-cyan-200 text-cyan-700{% else %}bg-amber-50 border-amber-200 text-amber-700{% endif %}">
+                        <span class="text-xs font-bold uppercase tracking-widest mb-1 opacity-90">Attente estimée</span>
+                        <div class="flex items-baseline gap-2">
+                            <span class="text-5xl font-black">{{ appt.wait_minutes }}</span>
+                            <span class="font-bold text-xl">min</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="flex flex-col items-center justify-center h-full text-slate-500 bg-white rounded-3xl border border-blue-100">
+                <svg class="w-24 h-24 mb-6 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <h3 class="text-4xl font-black text-slate-700">Salle d'attente vide</h3>
+                <p class="text-2xl mt-2">Aucun patient en attente pour le moment.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock-time').textContent = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+            
+            const dateStr = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+            document.getElementById('clock-date').textContent = dateStr;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+    </script>
+</body>
+</html>

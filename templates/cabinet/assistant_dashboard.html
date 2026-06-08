@@ -2,34 +2,76 @@
 {% load i18n %}
 
 {% block content %}
-<div class="space-y-6">
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 no-print">
-        <div class="bg-white p-4 rounded-lg shadow border-l-4 border-blue-500">
-            <p class="text-sm text-gray-500 uppercase font-bold">{% trans "Total Patients" %}</p>
-            <p class="text-2xl font-semibold">{{ stats.total }}</p>
+<div class="space-y-8">
+    <!-- STATS CARDS -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 no-print">
+        <!-- Total Patients -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between group hover:-translate-y-1 hover:shadow-md transition-all duration-300">
+            <div>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{% trans "Total Patients" %}</p>
+                <p class="text-3xl font-bold text-slate-800">{{ stats.total }}</p>
+            </div>
+            <div class="h-12 w-12 bg-blue-50 text-blue-500 rounded-xl flex items-center justify-center group-hover:bg-blue-500 group-hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+            </div>
         </div>
-        <div class="bg-white p-4 rounded-lg shadow border-l-4 border-yellow-500">
-            <p class="text-sm text-gray-500 uppercase font-bold">{% trans "Waiting" %}</p>
-            <p class="text-2xl font-semibold">{{ stats.waiting }}</p>
+        
+        <!-- Waiting -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between group hover:-translate-y-1 hover:shadow-md transition-all duration-300 relative overflow-hidden">
+            <div class="absolute inset-y-0 left-0 w-1 bg-amber-400"></div>
+            <div class="pl-2">
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{% trans "Waiting" %}</p>
+                <p class="text-3xl font-bold text-slate-800">{{ stats.waiting }}</p>
+            </div>
+            <div class="h-12 w-12 bg-amber-50 text-amber-500 rounded-xl flex items-center justify-center group-hover:bg-amber-500 group-hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
         </div>
-        <div class="bg-white p-4 rounded-lg shadow border-l-4 border-green-500">
-            <p class="text-sm text-gray-500 uppercase font-bold">{% trans "Completed" %}</p>
-            <p class="text-2xl font-semibold">{{ stats.completed }}</p>
+
+        <!-- Completed -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center justify-between group hover:-translate-y-1 hover:shadow-md transition-all duration-300 relative overflow-hidden">
+            <div class="absolute inset-y-0 left-0 w-1 bg-emerald-400"></div>
+            <div class="pl-2">
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">{% trans "Completed" %}</p>
+                <p class="text-3xl font-bold text-slate-800">{{ stats.completed }}</p>
+            </div>
+            <div class="h-12 w-12 bg-emerald-50 text-emerald-500 rounded-xl flex items-center justify-center group-hover:bg-emerald-500 group-hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
         </div>
-        <div class="bg-white p-4 rounded-lg shadow border-l-4 border-purple-500">
-            <p class="text-sm text-gray-500 uppercase font-bold">{% trans "Avg Wait Time" %}</p>
-            <p class="text-2xl font-semibold">{{ stats.avg_wait }} min</p>
+
+        <!-- Avg Wait -->
+        <div class="bg-gradient-to-br from-indigo-500 to-blue-600 p-6 rounded-2xl shadow-sm border border-indigo-400 flex items-center justify-between group hover:-translate-y-1 hover:shadow-md transition-all duration-300">
+            <div>
+                <p class="text-xs font-bold text-indigo-100 uppercase tracking-wider mb-1">{% trans "Avg Wait Time" %}</p>
+                <p class="text-3xl font-bold text-white">{{ stats.avg_wait }} <span class="text-lg font-normal text-indigo-200">min</span></p>
+            </div>
+            <div class="h-12 w-12 bg-white/20 backdrop-blur text-white rounded-xl flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
         </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-2 space-y-4">
+    <!-- MAIN DASHBOARD CONTENT -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+        
+        <!-- QUEUE LIST -->
+        <div class="xl:col-span-2 space-y-6">
             <div class="flex items-center justify-between">
-                <h2 class="text-xl font-bold text-gray-800">{% trans "Today's Queue" %} - {{ today|date:"M d, Y" }}</h2>
-                <div class="flex items-center space-x-2">
-                    <span class="htmx-indicator animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></span>
-                    <button onclick="window.print()" class="bg-gray-100 text-gray-700 px-3 py-1 rounded text-sm hover:bg-gray-200 transition">{% trans "Print Queue" %}</button>
-                    <button hx-get="{% url 'assistant_dashboard' %}" hx-target="#queue-table" hx-indicator=".htmx-indicator" class="bg-blue-100 text-blue-700 px-3 py-1 rounded text-sm hover:bg-blue-200 transition">{% trans "Refresh" %}</button>
+                <div class="flex items-center gap-3">
+                    <h2 class="text-2xl font-bold text-slate-800 tracking-tight">{% trans "Today's Queue" %}</h2>
+                    <span class="px-3 py-1 bg-slate-100 text-slate-600 rounded-lg text-sm font-semibold">{{ today|date:"M d, Y" }}</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="htmx-indicator animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></span>
+                    <button onclick="window.print()" class="flex items-center gap-2 bg-white border border-slate-200 text-slate-600 px-4 py-2 rounded-xl text-sm font-semibold hover:bg-slate-50 transition-colors shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        {% trans "Print" %}
+                    </button>
+                    <button hx-get="{% url 'assistant_dashboard' %}" hx-target="#queue-table" hx-indicator=".htmx-indicator" class="flex items-center gap-2 bg-blue-50 text-blue-600 px-4 py-2 rounded-xl text-sm font-bold hover:bg-blue-100 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        {% trans "Refresh" %}
+                    </button>
                 </div>
             </div>
 
@@ -38,85 +80,240 @@
             </div>
         </div>
 
-        <div class="space-y-6 no-print">
-            <div class="bg-white p-6 rounded-lg shadow border border-blue-200">
-                <h3 class="font-bold text-blue-700 mb-4">{% trans "Revenue Summary" %}</h3>
-                <p class="text-sm text-gray-600">{% trans "Today" %}: <span class="font-bold">{{ total_revenue }} MAD</span> ({{ paid_today }} {% trans "paid" %}, {{ unpaid_today }} {% trans "unpaid" %})</p>
-                <div class="mt-4">
-                    <a href="{% url 'sms_notify_list' %}" class="inline-block text-center bg-blue-600 text-white px-3 py-2 rounded-md hover:bg-blue-700">{% trans "NOTIFY NOW" %}</a>
+        <!-- RIGHT SIDEBAR (Actions & Revenue) -->
+        <div class="space-y-8 no-print">
+            
+            <!-- Revenue & Notifications -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-5">
+                    <svg class="w-24 h-24" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zm1 11H9v-2h2v2zm0-4H9V5h2v4z"></path></svg>
                 </div>
-            </div>
-
-            <div class="bg-white p-6 rounded-lg shadow border border-gray-200">
-                <h3 class="font-bold text-gray-700 mb-4">{% trans "Add Patient to Queue" %}</h3>
-                <div class="relative">
-                    <input type="text" 
-                           name="q" 
-                           placeholder="{% trans 'Search patient name or phone...' %}" 
-                           class="w-full border rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 outline-none"
-                           hx-get="{% url 'patient_search_partial' %}" 
-                           hx-trigger="keyup changed delay:300ms" 
-                           hx-target="#search-results">
-                    <div id="search-results" class="absolute z-10 w-full bg-white border rounded-b-md shadow-lg empty:hidden"></div>
+                <h3 class="font-bold text-slate-800 text-lg mb-4 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    {% trans "Revenue Summary" %}
+                </h3>
+                <div class="flex items-end gap-3 mb-6">
+                    <span class="text-3xl font-black text-slate-900">{{ total_revenue }}</span>
+                    <span class="text-slate-500 font-bold mb-1">MAD</span>
+                </div>
+                <div class="flex gap-4 text-sm font-medium mb-6">
+                    <div class="flex-1 bg-emerald-50 rounded-xl p-3 border border-emerald-100">
+                        <span class="text-emerald-700 block text-xs uppercase mb-1">Paid</span>
+                        <span class="text-emerald-900 font-bold">{{ paid_today }}</span>
+                    </div>
+                    <div class="flex-1 bg-amber-50 rounded-xl p-3 border border-amber-100">
+                        <span class="text-amber-700 block text-xs uppercase mb-1">Unpaid</span>
+                        <span class="text-amber-900 font-bold">{{ unpaid_today }}</span>
+                    </div>
                 </div>
                 
-                <div class="mt-4 pt-4 border-t">
-                    <button onclick="document.getElementById('new-patient-modal').classList.remove('hidden')" class="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700 transition">+ {% trans "New Patient Registration" %}</button>
+                <a href="{% url 'sms_notify_list' %}" class="flex items-center justify-center gap-2 w-full bg-slate-900 text-white font-bold py-3 px-4 rounded-xl hover:bg-slate-800 transition-colors shadow-md">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                    {% trans "Send Notifications" %}
+                </a>
+            </div>
+
+            <!-- Add Patient Quick Form -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                <h3 class="font-bold text-slate-800 text-lg mb-6 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
+                    {% trans "Quick Add to Queue" %}
+                </h3>
+                
+                <div class="space-y-4">
+                    <div class="relative">
+                        <input type="text" 
+                               name="q" 
+                               placeholder="{% trans 'Search name or phone...' %}" 
+                               class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+                               hx-get="{% url 'patient_search_partial' %}" 
+                               hx-trigger="keyup changed delay:300ms" 
+                               hx-target="#search-results">
+                        <div id="search-results" class="absolute top-14 left-0 right-0 z-20 bg-white border border-slate-200 rounded-xl shadow-lg empty:hidden overflow-hidden"></div>
+                    </div>
+
+                    <select id="quick_visit_type" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-800 font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all appearance-none">
+                        <option value="suivi_chronique" selected>{% trans "Suivi chronique" %}</option>
+                        <option value="renouvellement">{% trans "Renouvellement" %}</option>
+                        <option value="consultation_aigue">{% trans "Consultation aigue" %}</option>
+                        <option value="bilan">{% trans "Bilan" %}</option>
+                        <option value="urgence">{% trans "Urgence" %}</option>
+                        <option value="autre">{% trans "Autre" %}</option>
+                    </select>
+                </div>
+                
+                <div class="mt-6 pt-6 border-t border-slate-100">
+                    <button onclick="document.getElementById('new-patient-modal').classList.remove('hidden')" class="flex items-center justify-center gap-2 w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-xl hover:bg-blue-700 transition-colors shadow-md shadow-blue-200 hover:-translate-y-0.5">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                        {% trans "New Patient Registration" %}
+                    </button>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<div id="new-patient-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-    <div class="bg-white rounded-lg w-full max-w-md p-6">
-        <div class="flex justify-between items-center mb-4">
-            <h3 class="text-lg font-bold">{% trans "Register Patient" %}</h3>
-            <button onclick="document.getElementById('new-patient-modal').classList.add('hidden')" class="text-gray-400 hover:text-gray-600">&times;</button>
+<!-- NEW PATIENT MODAL (Modernized) -->
+<div id="new-patient-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+        <!-- Modal Header -->
+        <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+            <h3 class="text-xl font-bold text-slate-800">{% trans "Register Patient" %}</h3>
+            <button onclick="document.getElementById('new-patient-modal').classList.add('hidden')" class="text-slate-400 hover:text-rose-500 transition-colors bg-white rounded-lg p-1 border border-slate-200 shadow-sm">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
         </div>
-        <form action="{% url 'create_patient' %}" method="POST" class="space-y-4">
-            {% csrf_token %}
-            <div>
-                <label class="block text-sm font-medium text-gray-700">{% trans "Name" %}</label>
-                <input type="text" name="full_name" required class="w-full border rounded px-3 py-2" placeholder="Fatima Benali">
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700">{% trans "Phone" %}</label>
-                <input type="text" name="phone" required class="w-full border rounded px-3 py-2" placeholder="+212612345678">
-            </div>
-            <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">{% trans "Age" %}</label>
-                    <input type="number" name="age" class="w-full border rounded px-3 py-2" placeholder="68">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700">{% trans "Gender" %}</label>
-                    <div class="flex items-center space-x-4 mt-2">
-                        <label class="inline-flex items-center"><input type="radio" name="gender" value="M" class="mr-2"> M</label>
-                        <label class="inline-flex items-center"><input type="radio" name="gender" value="F" checked class="mr-2"> F</label>
-                        <label class="inline-flex items-center"><input type="radio" name="gender" value="Other" class="mr-2"> {% trans "Other" %}</label>
+        
+        <!-- Modal Body -->
+        <div class="p-6 overflow-y-auto">
+            <form id="new-patient-form" action="{% url 'create_patient' %}" method="POST" class="space-y-5" novalidate>
+                {% csrf_token %}
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">{% trans "Name" %}</label>
+                        <input type="text" name="full_name" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all" placeholder="Fatima Benali">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">{% trans "Phone" %}</label>
+                        <input id="patient-phone-input" type="tel" name="phone" required value="+212" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all" placeholder="+212612345678">
+                        <p id="phone-error-message" class="hidden mt-1 text-sm font-semibold text-red-600">
+                            Veuillez saisir un numéro de téléphone valide pour recevoir les notifications.
+                        </p>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">{% trans "Age" %}</label>
+                            <input type="number" name="age" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all" placeholder="68">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">{% trans "Gender" %}</label>
+                            <div class="flex items-center gap-4 mt-2">
+                                <label class="inline-flex items-center cursor-pointer text-slate-600 font-medium hover:text-slate-900"><input type="radio" name="gender" value="M" class="mr-2 text-blue-600 focus:ring-blue-500 h-4 w-4"> M</label>
+                                <label class="inline-flex items-center cursor-pointer text-slate-600 font-medium hover:text-slate-900"><input type="radio" name="gender" value="F" checked class="mr-2 text-blue-600 focus:ring-blue-500 h-4 w-4"> F</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">Couverture médicale</label>
+                        <select name="medical_coverage" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-slate-800 font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+                            <option value="">-- Sélectionner --</option>
+                            <option value="cnops">CNOPS</option>
+                            <option value="ramed">RAMED</option>
+                            <option value="amo">AMO</option>
+                            <option value="cnss">CNSS</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">Allergies</label>
+                        <textarea name="allergies" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all" placeholder="Ex: pénicilline, arachides..."></textarea>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">{% trans "Chief Complaint" %}</label>
+                        <input type="text" name="chief_complaint" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all" placeholder="{% trans 'Blood pressure check' %}">
+                    </div>
+                    
+                    <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4">
+                        <label class="flex items-center gap-2 text-sm font-bold text-indigo-900 mb-2">
+                            <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                            {% trans "Notes de l'assistante" %}
+                            <span class="inline-flex items-center gap-1 bg-white border border-indigo-200 text-indigo-600 text-[10px] uppercase font-black tracking-wider px-2 py-0.5 rounded-full shadow-sm ml-auto">
+                                IA Mistral
+                            </span>
+                        </label>
+                        <textarea name="assistant_notes" rows="3"
+                            class="w-full bg-white border border-indigo-200 rounded-lg px-3 py-2 text-sm text-indigo-900 focus:ring-2 focus:ring-indigo-400 outline-none resize-none placeholder-indigo-300"
+                            placeholder="Décrivez les symptômes, l'historique..."></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">{% trans "Visit Type" %}</label>
+                        <select name="visit_type" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-slate-800 font-medium focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+                            <option value="premiere_visite" selected>{% trans "Première visite" %}</option>
+                            <option value="suivi_chronique">{% trans "Suivi chronique" %}</option>
+                            <option value="renouvellement">{% trans "Renouvellement" %}</option>
+                            <option value="consultation_aigue">{% trans "Consultation aigue" %}</option>
+                            <option value="bilan">{% trans "Bilan" %}</option>
+                            <option value="urgence">{% trans "Urgence" %}</option>
+                            <option value="autre">{% trans "Autre" %}</option>
+                        </select>
                     </div>
                 </div>
-            </div>
-            <div>
-                <label class="block text-sm font-medium text-gray-700">{% trans "Chief Complaint" %}</label>
-                <input type="text" name="chief_complaint" required class="w-full border rounded px-3 py-2" placeholder="{% trans 'Blood pressure check' %}">
-            </div>
-            <div class="border-t pt-4">
-                <label class="block text-sm font-bold text-gray-700">{% trans "Consultation Fee" %}</label>
-                <div class="flex items-center space-x-2">
-                    <input type="number" name="fee" value="150" class="border rounded px-3 py-2 w-24"> <span>MAD</span>
-                </div>
-                <div class="mt-3">
-                    <label class="block text-sm font-bold text-gray-700">{% trans "Payment" %}</label>
-                    <div class="flex items-center space-x-4 mt-1">
-                        <label class="inline-flex items-center"><input type="radio" name="paid" value="true" checked class="mr-2"> {% trans "Paid Cash Now" %}</label>
-                        <label class="inline-flex items-center"><input type="radio" name="paid" value="false" class="mr-2"> {% trans "Unpaid" %}</label>
+
+                <div class="border-t border-slate-200 pt-5 mt-2">
+                    <div class="flex items-center justify-between mb-4">
+                        <label class="block text-sm font-bold text-slate-700">{% trans "Consultation Fee" %}</label>
+                        <div class="flex items-center gap-2">
+                            <input type="number" name="fee" value="150" class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 w-24 text-right font-bold text-slate-800 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                            <span class="font-bold text-slate-400">MAD</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">{% trans "Payment Status" %}</label>
+                        <div class="flex items-center gap-4">
+                            <label class="flex-1 cursor-pointer">
+                                <input type="radio" name="paid" value="true" checked class="peer sr-only">
+                                <div class="px-4 py-2 text-center rounded-xl border border-slate-200 text-slate-600 font-semibold peer-checked:bg-emerald-50 peer-checked:border-emerald-500 peer-checked:text-emerald-700 hover:bg-slate-50 transition-all">
+                                    {% trans "Paid Now" %}
+                                </div>
+                            </label>
+                            <label class="flex-1 cursor-pointer">
+                                <input type="radio" name="paid" value="false" class="peer sr-only">
+                                <div class="px-4 py-2 text-center rounded-xl border border-slate-200 text-slate-600 font-semibold peer-checked:bg-amber-50 peer-checked:border-amber-500 peer-checked:text-amber-700 hover:bg-slate-50 transition-all">
+                                    {% trans "Unpaid" %}
+                                </div>
+                            </label>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700">{% trans "ADD TO QUEUE" %}</button>
-        </form>
+                
+                <div class="pt-4">
+                    <button id="new-patient-submit" type="submit" class="w-full bg-blue-600 text-white font-bold py-3.5 rounded-xl hover:bg-blue-700 transition-colors shadow-md shadow-blue-200">
+                        {% trans "ADD TO QUEUE" %}
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
+<script>
+(() => {
+    const form = document.getElementById('new-patient-form');
+    const phoneInput = document.getElementById('patient-phone-input');
+    const submitBtn = document.getElementById('new-patient-submit');
+    const errorEl = document.getElementById('phone-error-message');
+    if (!form || !phoneInput || !submitBtn || !errorEl) return;
+
+    const maE164Pattern = /^\+212[5-7]\d{8}$/;
+
+    const renderPhoneValidity = () => {
+        const value = phoneInput.value.trim();
+        const isValid = maE164Pattern.test(value);
+
+        phoneInput.classList.toggle('border-red-500', value.length > 0 && !isValid);
+        phoneInput.classList.toggle('ring-2', value.length > 0 && !isValid);
+        phoneInput.classList.toggle('ring-red-200', value.length > 0 && !isValid);
+        errorEl.classList.toggle('hidden', isValid || value.length === 0);
+        submitBtn.disabled = !isValid;
+        submitBtn.classList.toggle('opacity-60', !isValid);
+        submitBtn.classList.toggle('cursor-not-allowed', !isValid);
+        return isValid;
+    };
+
+    phoneInput.addEventListener('input', renderPhoneValidity);
+    phoneInput.addEventListener('blur', renderPhoneValidity);
+
+    form.addEventListener('submit', (event) => {
+        if (!renderPhoneValidity()) {
+            event.preventDefault();
+        }
+    });
+
+    renderPhoneValidity();
+})();
+</script>
 {% endblock %}

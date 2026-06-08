@@ -8,3 +8,6 @@ pandas
 django-htmx
 gunicorn
 dotenv 
+twilio>=8.0.0
+mistralai
+phonenumbers

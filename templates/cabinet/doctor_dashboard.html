@@ -2,68 +2,235 @@
 {% load i18n %}
 
 {% block content %}
-<div class="space-y-6">
-    {% if active_break %}
-    <div class="bg-green-100 border border-green-300 text-green-800 p-4 rounded">
-        Doctor on break since {{ active_break.started_at|time:"H:i" }}.
-        <form action="{% url 'end_break' %}" method="post" class="inline">
-            {% csrf_token %}
-            <button class="ml-2 px-3 py-1 bg-green-600 text-white rounded">End Break</button>
-        </form>
-    </div>
-    {% else %}
-    <div class="bg-white p-4 rounded shadow border border-green-200">
-        <form action="{% url 'start_break' %}" method="post">
-            {% csrf_token %}
-            <button class="px-4 py-2 bg-green-600 text-white rounded">Start Break</button>
-        </form>
-    </div>
-    {% endif %}
+<div class="space-y-8">
+    
+    <!-- HEADER & STATUS BAR -->
+    <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+        <!-- Progress Pills -->
+        <div class="flex gap-4 w-full md:w-auto overflow-x-auto pb-2 md:pb-0">
+            <div class="bg-white px-5 py-3 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3 shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total</p>
+                    <p class="text-xl font-bold text-slate-800 leading-none">{{ total }}</p>
+                </div>
+            </div>
+            <div class="bg-white px-5 py-3 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3 shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{% trans "Completed" %}</p>
+                    <p class="text-xl font-bold text-slate-800 leading-none">{{ completed }}</p>
+                </div>
+            </div>
+            <div class="bg-white px-5 py-3 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3 shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{% trans "Remaining" %}</p>
+                    <p class="text-xl font-bold text-slate-800 leading-none">{{ remaining }}</p>
+                </div>
+            </div>
+        </div>
 
-    <div class="bg-white rounded shadow border border-green-200 p-4 flex justify-between items-center">
-        <div class="text-sm text-gray-700">{% trans "Today" %}: {{ total }} {% trans "patients" %} | {{ completed }} {% trans "completed" %} | {{ remaining }} {% trans "remaining" %}</div>
-        <div class="space-x-2">
+        <!-- Break Toggle -->
+        <div class="flex w-full md:w-auto justify-end">
+            {% if active_break %}
+            <form action="{% url 'end_break' %}" method="post" class="inline">
+                {% csrf_token %}
+                <button class="flex items-center justify-center gap-2 px-6 py-3 bg-white text-emerald-600 font-bold border border-emerald-200 rounded-xl shadow-sm hover:bg-emerald-50 transition-colors group w-full md:w-auto">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    En pause depuis {{ active_break.started_at|time:"H:i" }} <span class="hidden md:inline">—</span> <span class="group-hover:underline">Reprendre</span>
+                </button>
+            </form>
+            {% else %}
             <form action="{% url 'start_break' %}" method="post" class="inline">
                 {% csrf_token %}
-                <button class="px-3 py-1 bg-green-600 text-white rounded">{% trans "Break" %}</button>
+                <button class="flex items-center justify-center gap-2 px-6 py-3 bg-white text-slate-600 font-bold border border-slate-200 rounded-xl shadow-sm hover:bg-slate-50 transition-colors w-full md:w-auto">
+                    <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    {% trans "Start Break" %}
+                </button>
             </form>
-            <a href="{% url 'day_summary' %}" class="px-3 py-1 bg-blue-100 text-blue-700 rounded">{% trans "Day Summary" %}</a>
-            <a href="{% url 'logout' %}" class="px-3 py-1 bg-gray-100 text-gray-700 rounded">{% trans "Logout" %}</a>
+            {% endif %}
+            <a href="{% url 'day_summary' %}" class="ml-2 inline-flex items-center justify-center px-4 py-3 bg-white text-blue-600 font-bold border border-blue-200 rounded-xl shadow-sm hover:bg-blue-50 transition-colors" title="Day Summary">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            </a>
         </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="bg-white rounded shadow border border-green-200 p-6">
-            <h2 class="text-xl font-bold text-green-700 mb-4">{% trans "NEXT PATIENT" %}</h2>
-            {% if next_patient %}
-            <div class="space-y-2">
-                <p class="text-lg font-bold">#{{ next_patient.position }} - <a href="{% url 'patient_detail' next_patient.patient.id %}" class="hover:underline">{{ next_patient.patient }}</a></p>
-                <p class="text-sm text-gray-600">{% trans "Complaint" %}: {{ next_patient.chief_complaint|default:"-" }}</p>
-                <p class="text-sm text-gray-600">{% trans "Last visit" %}: {{ next_patient.patient.last_visit_date|default:_("Never") }} ({{ next_patient.patient.total_visits }} {% trans "total" %})</p>
-                {% if prev_notes %}
-                <div class="mt-3">
-                    <p class="text-sm text-gray-700 font-semibold">{% trans "Notes from last visit" %}:</p>
-                    <div class="mt-1 p-3 bg-gray-50 border rounded text-sm text-gray-700 whitespace-pre-line">{{ prev_notes }}</div>
+    <!-- MAIN PANELS -->
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+        
+        <!-- IN CONSULTATION (ACTIVE) -->
+        <div class="flex flex-col h-full">
+            <h2 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                Consultation en cours
+            </h2>
+            
+            {% if current %}
+            <div class="bg-gradient-to-br from-emerald-50 to-emerald-100/30 rounded-3xl p-8 border border-emerald-200 shadow-sm relative overflow-hidden flex flex-col flex-1">
+                <div class="absolute top-0 right-0 p-8 opacity-5">
+                    <svg class="w-48 h-48 text-emerald-600" fill="currentColor" viewBox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
                 </div>
-                {% endif %}
-                <form action="{% url 'update_status' next_patient.id %}" method="post" class="mt-3">
-                    {% csrf_token %}
-                    <input type="hidden" name="status" value="in_consultation">
-                    <button class="px-4 py-2 bg-green-600 text-white rounded">{% trans "START CONSULTATION" %}</button>
-                </form>
+                
+                <div class="flex-1 relative z-10">
+                    <div class="inline-flex items-center gap-2 bg-white/60 backdrop-blur text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-full mb-6 border border-emerald-200 shadow-sm">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Démarrée à {{ current.consultation_started_at|time:"H:i" }}
+                    </div>
+                    
+                    <h3 class="text-3xl md:text-4xl font-black text-emerald-950 tracking-tight mb-3">{{ current.patient }}</h3>
+                    <p class="text-emerald-800/80 font-medium text-lg flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        Dossier actif
+                    </p>
+                </div>
+                
+                <div class="mt-8 pt-8 border-t border-emerald-200/50 flex flex-col sm:flex-row gap-4 relative z-10">
+                    <a href="{% url 'doctor_consultation' current.id %}" class="flex-1 flex justify-center items-center gap-2 bg-emerald-600 text-white font-bold py-4 px-6 rounded-2xl hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-200 hover:-translate-y-0.5">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                        OUVRIR DOSSIER
+                    </a>
+                    <form action="{% url 'complete_consultation' current.id %}" method="post" class="sm:w-auto">
+                        {% csrf_token %}
+                        <button class="w-full h-full flex justify-center items-center gap-2 bg-white text-emerald-700 font-bold py-4 px-6 rounded-2xl border border-emerald-200 hover:bg-emerald-50 transition-colors shadow-sm hover:-translate-y-0.5">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            TERMINER
+                        </button>
+                    </form>
+                </div>
             </div>
             {% else %}
-            <p class="text-gray-500">{% trans "No patients waiting." %}</p>
+            <div class="bg-white rounded-3xl p-8 border border-slate-200 border-dashed flex flex-col items-center justify-center flex-1 text-center min-h-[350px]">
+                <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-6">
+                    <svg class="w-10 h-10 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold text-slate-500">Aucune consultation active</h3>
+                <p class="text-slate-400 mt-2 max-w-sm">Vous êtes prêt(e) à recevoir le prochain patient de la file d'attente.</p>
+            </div>
             {% endif %}
         </div>
 
-        <div class="bg-white rounded shadow border border-green-200 p-6">
-            <h2 class="text-xl font-bold text-green-700 mb-4">{% trans "In Consultation" %}</h2>
-            {% if current %}
-            <p class="mb-4 text-gray-700">⏱️ {{ current.patient }} - {% trans "started" %} {{ current.consultation_started_at|time:"H:i" }}</p>
-            <a href="{% url 'doctor_consultation' current.id %}" class="px-4 py-2 bg-green-600 text-white rounded inline-block">{% trans "OPEN CONSULTATION VIEW" %}</a>
+        <!-- NEXT PATIENT (WAITING) -->
+        <div class="flex flex-col h-full">
+            <h2 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path></svg>
+                PROCHAIN PATIENT
+            </h2>
+
+            {% if next_patient %}
+            <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/40 border border-slate-100 p-8 flex flex-col flex-1 relative overflow-hidden transition-all">
+                
+                <div class="flex justify-between items-start mb-6">
+                    <div class="w-full">
+                        <div class="inline-flex items-center gap-2 bg-blue-50 text-blue-700 text-xs font-bold px-3 py-1.5 rounded-full mb-4 border border-blue-100">
+                            Patient #{{ next_patient.position }} dans la file
+                        </div>
+                        <h3 class="text-3xl font-black text-slate-900 tracking-tight">
+                            <a href="{% url 'patient_detail' next_patient.patient.id %}" class="hover:text-blue-600 transition-colors">{{ next_patient.patient }}</a>
+                        </h3>
+                        <p class="text-slate-500 font-medium mt-2 flex items-center gap-2 text-sm">
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            Dernière visite: <span class="text-slate-700 font-bold">{{ next_patient.patient.last_visit_date|default:_("Jamais") }}</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-5 border border-slate-100 mb-6">
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Motif de consultation</p>
+                    <p class="text-slate-800 font-semibold text-lg">{{ next_patient.chief_complaint|default:"Non renseigné" }}</p>
+                </div>
+
+                <!-- ANALYSE IA MISTRAL (Premium Card) -->
+                {% if next_patient_ai_analysis %}
+                <div class="border border-indigo-100 rounded-2xl overflow-hidden mb-6 shadow-sm">
+                    <div class="bg-gradient-to-r from-indigo-50 to-purple-50 px-5 py-3 border-b border-indigo-100 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <div class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-md p-1.5 text-white shadow-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            </div>
+                            <span class="text-indigo-900 text-[11px] font-black uppercase tracking-wider">Aperçu IA</span>
+                        </div>
+                        {% if next_patient.complexity_score %}
+                        <div class="flex items-center gap-3 bg-white px-2 py-1 rounded-full border border-indigo-100">
+                            <div class="w-16 h-1.5 bg-indigo-50 rounded-full overflow-hidden ml-1">
+                                <div class="h-full {% if next_patient.complexity_score <= 3 %}bg-emerald-500{% elif next_patient.complexity_score <= 7 %}bg-amber-500{% else %}bg-rose-500{% endif %}" style="width: {{ next_patient.complexity_score }}0%"></div>
+                            </div>
+                            <span class="text-[11px] font-black {% if next_patient.complexity_score <= 3 %}text-emerald-700{% elif next_patient.complexity_score <= 7 %}text-amber-700{% else %}text-rose-700{% endif %}">
+                                {{ next_patient.complexity_score|floatformat:0 }}/10
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="p-5 bg-white flex flex-col gap-4">
+                        {% if next_patient_ai_analysis.possible_diagnostics %}
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Hypothèse Principale</p>
+                            <span class="inline-flex items-center px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 text-sm font-bold border border-blue-100 shadow-sm">
+                                {{ next_patient_ai_analysis.possible_diagnostics.0.condition }}
+                            </span>
+                        </div>
+                        {% endif %}
+                        {% if next_patient_ai_analysis.symptoms %}
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Symptômes Clés</p>
+                            <div class="flex flex-wrap gap-2">
+                                {% for s in next_patient_ai_analysis.symptoms|slice:":3" %}
+                                <span class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-100 text-rose-700 text-xs font-semibold">{{ s.name }}</span>
+                                {% endfor %}
+                                {% if next_patient_ai_analysis.symptoms|length > 3 %}
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 text-xs font-semibold">+{{ next_patient_ai_analysis.symptoms|length|add:"-3" }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% elif next_patient.assistant_notes %}
+                <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-5 mb-6 relative mt-4">
+                    <div class="absolute -top-3 left-5 bg-white border border-indigo-100 text-indigo-600 text-[10px] uppercase font-black tracking-wider px-3 py-0.5 rounded-full shadow-sm">Note Assistant</div>
+                    <p class="text-sm text-indigo-900 leading-relaxed font-medium mt-1">{{ next_patient.assistant_notes }}</p>
+                </div>
+                {% endif %}
+
+                <div class="mt-auto pt-4">
+                    {% if current %}
+                    <div class="bg-rose-50 border border-rose-100 rounded-2xl p-5 flex items-center gap-4">
+                        <div class="p-3 bg-rose-100 rounded-full text-rose-600 shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold text-rose-800">Action impossible</p>
+                            <p class="text-xs text-rose-600 font-medium mt-1">Terminez d'abord la consultation en cours avant de recevoir ce patient.</p>
+                        </div>
+                    </div>
+                    {% else %}
+                    <form action="{% url 'update_status' next_patient.id %}" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="in_consultation">
+                        <button class="w-full flex justify-center items-center gap-3 bg-blue-600 text-white font-bold py-4 px-6 rounded-2xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 hover:-translate-y-0.5 group">
+                            RECEVOIR LE PATIENT
+                            <div class="bg-white/20 p-1 rounded-lg">
+                                <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                            </div>
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
             {% else %}
-            <p class="text-gray-500">{% trans "No active consultation." %}</p>
+            <div class="bg-white rounded-3xl p-8 border border-slate-200 flex flex-col items-center justify-center flex-1 text-center shadow-sm min-h-[350px]">
+                <div class="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-6 border border-slate-100">
+                    <svg class="w-10 h-10 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold text-slate-800 mb-2">Salle d'attente vide</h3>
+                <p class="text-slate-500 max-w-sm font-medium">Il n'y a actuellement aucun patient en attente.</p>
+            </div>
             {% endif %}
         </div>
     </div>

@@ -2,60 +2,444 @@
 {% load i18n %}
 
 {% block content %}
-<div class="max-w-4xl mx-auto space-y-6">
-  <div class="bg-white rounded shadow border border-green-200 p-6">
-    <div class="flex items-center justify-between">
-      <h2 class="text-xl font-bold text-green-700">
-        {% trans "Consultation" %}: {{ appointment.patient }}{% if appointment.patient.age %}, {{ appointment.patient.age }} {% trans "years" %}{% endif %}
-      </h2>
-      <div class="text-sm text-gray-700">
-        ⏱️ {% trans "Duration" %}: <span id="timer">00:00</span>
-      </div>
-    </div>
-    <div class="mt-2 text-sm text-gray-600">
-      {% trans "Previous visit" %}: 
-      {% if appointment.patient.last_visit_date %}
-        {{ appointment.patient.last_visit_date }}
-      {% else %}
-        {% trans "Never" %}
-      {% endif %}
-    </div>
-  </div>
+<style>
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+        #prescription-print-area, #prescription-print-area * {
+            visibility: visible;
+        }
+        #prescription-print-area {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            padding: 0;
+            margin: 0;
+            box-shadow: none !important;
+            border: none !important;
+        }
+        .no-print {
+            display: none !important;
+        }
+        .print-only {
+            display: block !important;
+        }
+        .prescription-input {
+            border: none !important;
+            border-bottom: 1px dotted #ccc !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            background: transparent !important;
+        }
+        .prescription-row-delete {
+            display: none !important;
+        }
+    }
+</style>
 
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-    <div class="bg-white rounded shadow border border-gray-200 p-6">
-      <h3 class="font-bold text-gray-700 mb-2">{% trans "Notes from last visit" %}</h3>
-      <div class="p-3 bg-gray-50 border rounded text-sm text-gray-700 whitespace-pre-line">
-        {% if prev_notes %}{{ prev_notes }}{% else %}{% trans "No previous notes." %}{% endif %}
-      </div>
+<div class="max-w-6xl mx-auto space-y-8 pb-16 font-sans text-gray-800">
+
+    <!-- 1. En-tête consultation (Patient & Info) -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <div class="h-14 w-14 rounded-full bg-blue-50 flex items-center justify-center text-blue-600">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+            </div>
+            <div>
+                <h2 class="text-2xl font-bold text-gray-900 tracking-tight">
+                    {{ appointment.patient }}{% if appointment.patient.age %}<span class="text-gray-400 font-normal ml-2">({{ appointment.patient.age }} {% trans "ans" %})</span>{% endif %}
+                </h2>
+                <div class="mt-1 text-sm text-gray-500 flex items-center gap-3">
+                    <span class="flex items-center gap-1">
+                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        {% trans "Dernière visite" %}: {% if appointment.patient.last_visit_date %}{{ appointment.patient.last_visit_date }}{% else %}{% trans "Jamais" %}{% endif %}
+                    </span>
+                    <span class="text-gray-300">•</span>
+                    <span>{{ appointment.patient.total_visits }} {% trans "visites au total" %}</span>
+                </div>
+            </div>
+        </div>
+        <div class="flex flex-col items-end">
+            <div class="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-700 rounded-xl font-medium">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span id="timer" class="font-mono text-lg font-bold tracking-wider">00:00</span>
+            </div>
+        </div>
     </div>
-    <div class="bg-white rounded shadow border border-gray-200 p-6">
-      <h3 class="font-bold text-gray-700 mb-2">{% trans "Notes for this consultation" %}</h3>
-      <form action="{% url 'complete_consultation' appointment.id %}" method="post" class="space-y-3">
-        {% csrf_token %}
-        <textarea name="doctor_notes" rows="8" class="w-full border rounded px-3 py-2" placeholder="{% trans 'Write notes here' %}"></textarea>
-        <button class="px-4 py-2 bg-green-600 text-white rounded">{% trans "Complete Consultation" %}</button>
-      </form>
+
+    <!-- Note assistante si disponible -->
+    {% if appointment.assistant_notes %}
+    <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-5 flex gap-4 shadow-sm items-start">
+        <div class="p-2 bg-indigo-100 rounded-lg text-indigo-600">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+        </div>
+        <div>
+            <h3 class="text-sm font-bold text-indigo-800 uppercase tracking-wider mb-1">Note de l'assistante</h3>
+            <p class="text-indigo-900 leading-relaxed">{{ appointment.assistant_notes }}</p>
+        </div>
     </div>
-  </div>
+    {% endif %}
+
+    <!-- PANEL IA MISTRAL -->
+    {% if ai_analysis %}
+    <div class="rounded-2xl overflow-hidden shadow-sm border border-purple-100 bg-white">
+        <!-- Header IA -->
+        <div class="bg-gradient-to-r from-purple-50 to-indigo-50 border-b border-purple-100 px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-br from-purple-500 to-indigo-600 p-2 rounded-lg text-white shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                </div>
+                <h3 class="text-lg font-bold text-gray-800 tracking-tight">Analyse IA Médicale <span class="text-purple-600 font-medium ml-1">Mistral</span></h3>
+            </div>
+            
+            {% if appointment.complexity_score %}
+            <div class="flex items-center gap-3 bg-white px-4 py-2 rounded-xl border border-gray-100 shadow-sm">
+                <span class="text-gray-500 text-sm font-medium">Complexité</span>
+                <div class="h-2 w-24 bg-gray-100 rounded-full overflow-hidden">
+                    <div class="h-full 
+                        {% if appointment.complexity_score <= 3 %}bg-emerald-400
+                        {% elif appointment.complexity_score <= 7 %}bg-amber-400
+                        {% else %}bg-rose-500{% endif %}"
+                        style="width: {{ appointment.complexity_score }}0%"></div>
+                </div>
+                <span class="font-bold text-gray-800">{{ appointment.complexity_score|floatformat:0 }}/10</span>
+                <span class="text-xs px-2 py-0.5 rounded-full font-bold
+                    {% if appointment.complexity_score <= 3 %}bg-emerald-100 text-emerald-700
+                    {% elif appointment.complexity_score <= 7 %}bg-amber-100 text-amber-700
+                    {% else %}bg-rose-100 text-rose-700{% endif %}">
+                    {% if appointment.complexity_score <= 3 %}Routine
+                    {% elif appointment.complexity_score <= 7 %}Modéré
+                    {% else %}Complexe{% endif %}
+                </span>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="p-6 grid grid-cols-1 lg:grid-cols-3 gap-6 bg-white">
+            <!-- Symptômes -->
+            <div class="space-y-4">
+                <h4 class="text-sm font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
+                    <span class="text-rose-500"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg></span>
+                    Symptômes détectés
+                </h4>
+                {% if ai_analysis.symptoms %}
+                <div class="space-y-3">
+                    {% for symptom in ai_analysis.symptoms %}
+                    <div class="p-4 rounded-xl border border-gray-100 bg-gray-50/50 hover:bg-gray-50 transition-colors">
+                        <p class="font-bold text-gray-800">{{ symptom.name }}</p>
+                        <div class="flex items-center justify-between mt-2">
+                            {% if symptom.severity %}
+                            <span class="text-xs font-semibold px-2 py-1 rounded bg-white border border-gray-200 text-gray-600">Sévérité: {{ symptom.severity }}/10</span>
+                            {% endif %}
+                            {% if symptom.duration %}
+                            <span class="text-xs text-gray-500 font-medium">{{ symptom.duration }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-sm text-gray-400 italic bg-gray-50 rounded-xl p-4 text-center">Aucun symptôme identifié.</p>
+                {% endif %}
+            </div>
+
+            <!-- Diagnostics -->
+            <div class="space-y-4">
+                <h4 class="text-sm font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
+                    <span class="text-blue-500"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg></span>
+                    Hypothèses
+                </h4>
+                {% if ai_analysis.possible_diagnostics %}
+                <div class="space-y-3">
+                    {% for diag in ai_analysis.possible_diagnostics %}
+                    <div class="p-4 rounded-xl border border-blue-100 bg-blue-50/30">
+                        <p class="font-bold text-gray-800">{{ diag.condition }}</p>
+                        {% if diag.probability %}
+                        <div class="mt-2 flex items-center gap-3">
+                            <div class="flex-1 h-1.5 bg-blue-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-blue-500 rounded-full" style="width: {{ diag.probability }}"></div>
+                            </div>
+                            <span class="text-xs font-bold text-blue-600">{{ diag.probability }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-sm text-gray-400 italic bg-gray-50 rounded-xl p-4 text-center">Aucun diagnostic suggéré.</p>
+                {% endif %}
+            </div>
+
+            <!-- Traitements -->
+            <div class="space-y-4">
+                <h4 class="text-sm font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
+                    <span class="text-emerald-500"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg></span>
+                    Suggestions
+                </h4>
+                {% if ai_analysis.suggested_treatments %}
+                <div class="space-y-3">
+                    {% for treat in ai_analysis.suggested_treatments %}
+                    <div class="p-4 rounded-xl border border-emerald-100 bg-emerald-50/30">
+                        <p class="font-bold text-gray-800">{{ treat.medication }}</p>
+                        {% if treat.dosage_hint %}
+                        <p class="text-sm text-emerald-700 mt-1 flex items-start gap-1">
+                            <svg class="w-4 h-4 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            {{ treat.dosage_hint }}
+                        </p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-sm text-gray-400 italic bg-gray-50 rounded-xl p-4 text-center">Aucune suggestion.</p>
+                {% endif %}
+            </div>
+        </div>
+        <div class="bg-gray-50 border-t border-gray-100 px-6 py-3 text-right">
+             <span class="text-xs text-gray-400 flex items-center justify-end gap-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> Analyse indicative — à valider par le médecin</span>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 3. Notes -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Historique -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col">
+            <h3 class="font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                {% trans "Notes de la visite précédente" %}
+            </h3>
+            <div class="flex-1 p-4 bg-gray-50 border border-gray-100 rounded-xl text-gray-700 whitespace-pre-line text-sm leading-relaxed overflow-y-auto max-h-64">
+                {% if prev_notes %}{{ prev_notes }}{% else %}<span class="italic text-gray-400">{% trans "Aucune note précédente." %}</span>{% endif %}
+            </div>
+        </div>
+        
+        <!-- Saisie Courante -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col">
+            <h3 class="font-bold text-gray-800 mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                {% trans "Notes de la consultation actuelle" %}
+            </h3>
+            <form action="{% url 'complete_consultation' appointment.id %}" method="post" class="flex flex-col flex-1 gap-4">
+                {% csrf_token %}
+                <textarea name="doctor_notes" class="flex-1 w-full border border-gray-200 bg-gray-50 rounded-xl p-4 text-gray-800 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all resize-none min-h-[150px]" placeholder="{% trans 'Saisissez vos notes cliniques ici...' %}"></textarea>
+                <button type="submit" class="w-full py-3.5 bg-gray-900 text-white rounded-xl hover:bg-gray-800 font-bold transition-colors shadow-sm flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    {% trans "Terminer la Consultation" %}
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. ORDONNANCE (Smart Prescription) -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8" id="prescription-print-area">
+        
+        <!-- En-tête Ordonnance -->
+        <div class="border-b border-gray-200 pb-6 mb-6 flex justify-between items-start">
+            <div class="flex items-center gap-4">
+                <div class="h-16 w-16 bg-blue-600 rounded-2xl flex items-center justify-center text-white shadow-md">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900 tracking-tight">Clinique Médicale Excellence</h2>
+                    <p class="text-gray-500 font-medium text-sm">Dr. Médecin Traitant — Spécialiste</p>
+                    <p class="text-gray-400 text-xs mt-1">123 Avenue de la Santé, Ville • +1 234 567 890</p>
+                </div>
+            </div>
+            <div class="text-right">
+                <p class="text-gray-500 text-sm font-medium">Date</p>
+                <p class="text-gray-900 font-bold text-lg">{% now "d F Y" %}</p>
+            </div>
+        </div>
+
+        <div class="mb-8 bg-gray-50 p-4 rounded-xl border border-gray-100">
+            <p class="text-sm text-gray-500 uppercase tracking-widest font-bold mb-1">Patient</p>
+            <p class="text-xl font-bold text-gray-900">{{ appointment.patient }}</p>
+            <div class="mt-2 text-sm text-gray-600 space-y-1">
+                <p><span class="font-semibold">Couverture:</span> {{ appointment.patient.get_medical_coverage_display|default:"Non renseignée" }}</p>
+                <p><span class="font-semibold">Allergies:</span> {{ appointment.patient.allergies|default:"Aucune connue" }}</p>
+            </div>
+        </div>
+
+        <!-- Corps de l'ordonnance -->
+        <div>
+            <div class="flex items-center justify-between mb-6 gap-4">
+                <h3 class="text-xl font-serif italic text-gray-800 border-l-4 border-blue-500 pl-3">Prescription Médicale</h3>
+                <select id="prescription-type" class="no-print border border-gray-200 bg-gray-50 rounded-lg px-3 py-2 text-sm font-semibold text-gray-700">
+                    <option value="medications">Prescription médicaments</option>
+                    <option value="analysis">Prescription analyses</option>
+                </select>
+            </div>
+
+            <div id="medication-prescription-section">
+                <div class="grid grid-cols-12 gap-4 text-xs font-bold text-gray-400 uppercase tracking-widest pb-2 border-b border-gray-200">
+                    <div class="col-span-5">Médicament</div>
+                    <div class="col-span-3">Dosage / Quantité</div>
+                    <div class="col-span-3">Fréquence</div>
+                    <div class="col-span-1 text-center no-print">Action</div>
+                </div>
+
+                <div id="prescription-rows" class="space-y-3 mt-4"></div>
+            </div>
+
+            <div id="analysis-prescription-section" class="hidden">
+                <div class="grid grid-cols-12 gap-4 text-xs font-bold text-gray-400 uppercase tracking-widest pb-2 border-b border-gray-200">
+                    <div class="col-span-5">Analyse</div>
+                    <div class="col-span-6">Indication</div>
+                    <div class="col-span-1 text-center no-print">Action</div>
+                </div>
+                <div id="analysis-rows" class="space-y-3 mt-4">
+                    <div class="analysis-row grid grid-cols-12 gap-4 items-center group">
+                        <div class="col-span-5">
+                            <input type="text" placeholder="Ex: NFS, CRP, Glycémie à jeun" class="prescription-input w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none text-gray-900 font-medium">
+                        </div>
+                        <div class="col-span-6">
+                            <input type="text" placeholder="Ex: bilan initial / contrôle 1 mois" class="prescription-input w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none text-gray-800">
+                        </div>
+                        <div class="col-span-1 text-center no-print">
+                            <button type="button" class="prescription-row-delete text-red-400 hover:text-red-600 p-2 rounded-lg hover:bg-red-50 transition-colors opacity-0 group-hover:opacity-100" onclick="this.closest('.analysis-row').remove()">
+                                <svg class="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Boutons d'action (cachés à l'impression) -->
+            <div class="mt-6 flex items-center justify-between no-print">
+                <button type="button" id="add-medication-btn" class="flex items-center gap-2 text-blue-600 font-bold hover:text-blue-800 hover:bg-blue-50 px-4 py-2 rounded-xl transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                    Ajouter un médicament
+                </button>
+                <button type="button" id="add-analysis-btn" class="hidden no-print flex items-center gap-2 text-blue-600 font-bold hover:text-blue-800 hover:bg-blue-50 px-4 py-2 rounded-xl transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                    Ajouter une analyse
+                </button>
+                
+                <button type="button" onclick="window.print()" id="print-prescription-btn" class="flex items-center gap-2 bg-blue-600 text-white font-bold px-6 py-3 rounded-xl hover:bg-blue-700 shadow-md shadow-blue-200 transition-all active:scale-95">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                    Générer & Imprimer
+                </button>
+            </div>
+            
+            <div class="mt-24 text-right print-only hidden">
+                <p class="text-gray-400 mb-12">Signature & Cachet</p>
+                <div class="border-b border-gray-300 w-48 ml-auto"></div>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <script>
-  (function(){
-    const startedAt = new Date("{{ appointment.consultation_started_at|date:'c' }}");
-    function fmt(seconds) {
-      const m = Math.floor(seconds / 60);
-      const s = seconds % 60;
-      return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+    // Timer script
+    (function(){
+        const startedAt = new Date("{{ appointment.consultation_started_at|date:'c' }}");
+        function fmt(seconds) {
+            const m = Math.floor(seconds / 60);
+            const s = seconds % 60;
+            return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+        }
+        function tick() {
+            const now = new Date();
+            const diff = Math.max(0, Math.floor((now - startedAt)/1000));
+            const el = document.getElementById('timer');
+            if (el) el.textContent = fmt(diff);
+        }
+        setInterval(tick, 1000);
+        tick();
+    })();
+
+    const medicationRowsContainer = document.getElementById('prescription-rows');
+    const analysisRowsContainer = document.getElementById('analysis-rows');
+    const addMedicationBtn = document.getElementById('add-medication-btn');
+    const addAnalysisBtn = document.getElementById('add-analysis-btn');
+    const prescriptionTypeSelect = document.getElementById('prescription-type');
+    const medicationSection = document.getElementById('medication-prescription-section');
+    const analysisSection = document.getElementById('analysis-prescription-section');
+
+    const medicationOptions = [
+        'Paracétamol 1g',
+        'Ibuprofène 400mg',
+        'Amoxicilline 1g',
+        'Augmentin 1g',
+        'Oméprazole 20mg',
+        'Amlodipine 5mg',
+        'Metformine 850mg',
+        'Ventoline spray',
+        'Cétirizine 10mg',
+        'Spasfon 80mg'
+    ];
+
+    function medicationSelectHtml() {
+        const options = medicationOptions
+            .map((med) => `<option value="${med}">${med}</option>`)
+            .join('');
+        return `
+            <select class="prescription-input w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none text-gray-900 font-medium">
+                <option value="">-- Choisir un médicament --</option>
+                ${options}
+            </select>
+        `;
     }
-    function tick() {
-      const now = new Date();
-      const diff = Math.max(0, Math.floor((now - startedAt)/1000));
-      const el = document.getElementById('timer');
-      if (el) el.textContent = fmt(diff);
+
+    function addMedicationRow() {
+        const newRow = document.createElement('div');
+        newRow.className = 'prescription-row grid grid-cols-12 gap-4 items-center group mt-3';
+        newRow.innerHTML = `
+            <div class="col-span-5">${medicationSelectHtml()}</div>
+            <div class="col-span-3">
+                <input type="text" placeholder="Dosage/Qté" class="prescription-input w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none text-gray-800">
+            </div>
+            <div class="col-span-3">
+                <input type="text" placeholder="Fréquence" class="prescription-input w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none text-gray-800">
+            </div>
+            <div class="col-span-1 text-center no-print">
+                <button type="button" class="prescription-row-delete text-red-400 hover:text-red-600 p-2 rounded-lg hover:bg-red-50 transition-colors opacity-0 group-hover:opacity-100" onclick="this.closest('.prescription-row').remove()">
+                    <svg class="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                </button>
+            </div>
+        `;
+        medicationRowsContainer.appendChild(newRow);
     }
-    setInterval(tick, 1000);
-    tick();
-  })();
+
+    function addAnalysisRow() {
+        const newRow = document.createElement('div');
+        newRow.className = 'analysis-row grid grid-cols-12 gap-4 items-center group mt-3';
+        newRow.innerHTML = `
+            <div class="col-span-5">
+                <input type="text" placeholder="Analyse" class="prescription-input w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none text-gray-900 font-medium">
+            </div>
+            <div class="col-span-6">
+                <input type="text" placeholder="Indication" class="prescription-input w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none text-gray-800">
+            </div>
+            <div class="col-span-1 text-center no-print">
+                <button type="button" class="prescription-row-delete text-red-400 hover:text-red-600 p-2 rounded-lg hover:bg-red-50 transition-colors opacity-0 group-hover:opacity-100" onclick="this.closest('.analysis-row').remove()">
+                    <svg class="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                </button>
+            </div>
+        `;
+        analysisRowsContainer.appendChild(newRow);
+    }
+
+    function togglePrescriptionType(type) {
+        const isMedication = type === 'medications';
+        medicationSection.classList.toggle('hidden', !isMedication);
+        analysisSection.classList.toggle('hidden', isMedication);
+        addMedicationBtn.classList.toggle('hidden', !isMedication);
+        addAnalysisBtn.classList.toggle('hidden', isMedication);
+    }
+
+    addMedicationBtn.addEventListener('click', addMedicationRow);
+    addAnalysisBtn.addEventListener('click', addAnalysisRow);
+    prescriptionTypeSelect.addEventListener('change', (event) => {
+        togglePrescriptionType(event.target.value);
+    });
+
+    addMedicationRow();
+    togglePrescriptionType('medications');
 </script>
 {% endblock %}

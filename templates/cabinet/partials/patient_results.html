@@ -13,8 +13,13 @@
             pid.type = 'hidden';
             pid.name = 'patient_id';
             pid.value = '{{ patient.id }}';
+            const vt = document.createElement('input');
+            vt.type = 'hidden';
+            vt.name = 'visit_type';
+            vt.value = document.getElementById('quick_visit_type') ? document.getElementById('quick_visit_type').value : 'autre';
             form.appendChild(csrf);
             form.appendChild(pid);
+            form.appendChild(vt);
             document.body.appendChild(form);
             form.submit();
         }">
